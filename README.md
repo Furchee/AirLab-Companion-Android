@@ -70,6 +70,10 @@ If your AirLab has a device password, set it in `password = ""` in `MainActivity
 - Idle screen and plugin management are not included.
 - WiFi and MQTT passwords can be revealed on the Device tab, so take care with screenshots.
 
+## Pebble Smart Watch Integration
+
+This companion app features a functional pass-through for the pebble smart watch app that you can find in my git repositories.
+
 ## Project layout
 
 | File | Purpose |
