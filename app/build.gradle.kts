@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.airlabcompanion"
+    namespace = "com.furchee.airlabcompanion"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.airlabcompanion"
+        applicationId = "com.furchee.airlabcompanion"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
