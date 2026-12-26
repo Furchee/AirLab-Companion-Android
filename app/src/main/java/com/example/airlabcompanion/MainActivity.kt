@@ -77,7 +77,6 @@ class MainActivity : ComponentActivity() {
         send = { writeAirLab(it) },
         onStatus = { status = it },
         onSamples = {
-            it.lastOrNull()?.let { latest -> watch.send(latest) }
             history.addAll(it)
             if (history.size > 20000) history.removeRange(0, history.size - 20000)
         },
@@ -93,9 +92,22 @@ class MainActivity : ComponentActivity() {
         onRecording = { recordings.open = it }
     }
 
+    private var pollCount = 0
+    private var lastPacketMs = 0L
+
+    private fun updateWatch() {
+        val connected = airLabCharacteristic != null &&
+                android.os.SystemClock.elapsedRealtime() - lastPacketMs < 15_000
+        val battery = settings["battery"]?.toDoubleOrNull()?.let { (it * 100).toInt() } ?: -1
+        watch.send(history, battery, connected)
+    }
+
     private val poll = object : Runnable {
         override fun run() {
             protocol.tick()
+            // The AirLab's battery level, refreshed about once a minute.
+            if (pollCount++ % 12 == 0) protocol.read("battery")
+            updateWatch()
             handler.postDelayed(this, 5000)
         }
     }
@@ -126,7 +138,10 @@ class MainActivity : ComponentActivity() {
         stopService(Intent(this, LinkService::class.java))
         handler.removeCallbacks(poll)
         protocol.stop()
+        val wasConnected = airLabCharacteristic != null
         airLabCharacteristic = null
+        pollCount = 0
+        if (wasConnected) updateWatch() // turns the watch icon red
     }
 
     private fun handlePacket(value: ByteArray) {
@@ -136,6 +151,7 @@ class MainActivity : ComponentActivity() {
             val time = java.text.SimpleDateFormat("HH:mm:ss").format(java.util.Date())
             receivedData.add(0, "$time  $hex")
             while (receivedData.size > 30) receivedData.removeAt(receivedData.lastIndex)
+            lastPacketMs = android.os.SystemClock.elapsedRealtime()
             protocol.receive(value)
         }
     }
