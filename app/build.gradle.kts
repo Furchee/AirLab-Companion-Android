@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.furchee.airlabcompanion"
+    namespace = "com.example.airlabcompanion"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.furchee.airlabcompanion"
+        applicationId = "com.example.airlabcompanion"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
@@ -45,6 +45,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation("io.rebble.pebblekit2:client:1.3.2")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

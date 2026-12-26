@@ -1,5 +1,7 @@
 package com.example.airlabcompanion
 
+import androidx.lifecycle.lifecycleScope
+import android.content.Intent
 import com.example.airlabcompanion.ui.theme.AirLabCompanionTheme
 import android.Manifest
 import android.bluetooth.BluetoothDevice
@@ -69,10 +71,13 @@ class MainActivity : ComponentActivity() {
     private var settingMessage by mutableStateOf("")
     private val recordings = RecordingState()
 
+    private val watch by lazy { PebbleLink(applicationContext, lifecycleScope) }
+
     private val protocol = AirLabProtocol(
         send = { writeAirLab(it) },
         onStatus = { status = it },
         onSamples = {
+            it.lastOrNull()?.let { latest -> watch.send(latest) }
             history.addAll(it)
             if (history.size > 20000) history.removeRange(0, history.size - 20000)
         },
@@ -118,6 +123,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun stopProtocol() {
+        stopService(Intent(this, LinkService::class.java))
         handler.removeCallbacks(poll)
         protocol.stop()
         airLabCharacteristic = null
@@ -515,6 +521,8 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 if (statusCode == BluetoothGatt.GATT_SUCCESS) {
                     protocol.start()
+                    // Keeps the connection running while the app is in the background.
+                    startForegroundService(Intent(this@MainActivity, LinkService::class.java))
                     handler.removeCallbacks(poll)
                     handler.postDelayed(poll, 5000)
                 } else {
