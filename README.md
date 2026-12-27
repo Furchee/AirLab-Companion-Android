@@ -40,6 +40,12 @@ Switches save as soon as you tap them. Text fields save when you press **Save** 
 - Scan, connect and disconnect
 - Shows GATT services and recent raw packets for troubleshooting
 
+## Screenshots
+
+![alt text](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_1_com.furchee.airlabcompanion.jpg "Readings") ![alt text](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_2_com.furchee.airlabcompanion.jpg "Measurements")
+![alt text](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_3_com.furchee.airlabcompanion.jpg "Status") ![alt text](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_4_com.furchee.airlabcompanion.jpg "Power")
+![alt text](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_5_com.furchee.airlabcompanion.jpg "Device") ![alt text](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_6_com.furchee.airlabcompanion.jpg "Bluetooth")
+
 ## Install
 
 1. Download the APK from this repository's **Releases** page.
