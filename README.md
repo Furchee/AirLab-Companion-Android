@@ -42,9 +42,9 @@ Switches save as soon as you tap them. Text fields save when you press **Save** 
 
 ## Screenshots
 
-![Readings](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_1_com.furchee.airlabcompanion.jpg) ![Measurements](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_2_com.furchee.airlabcompanion.jpg)
-![Status](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_3_com.furchee.airlabcompanion.jpg) ![Power](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_4_com.furchee.airlabcompanion.jpg)
-![Device](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_5_com.furchee.airlabcompanion.jpg) ![Bluetooth](https://github.com/Furchee/AirLab-Companion-Android/screenshots/Screenshot_6_com.furchee.airlabcompanion.jpg)
+![Readings](https://github.com/Furchee/AirLab-Companion-Android/blob/main/screenshots/Screenshot_1_com.furchee.airlabcompanion.jpg) ![Measurements](https://github.com/Furchee/AirLab-Companion-Android/blob/main/screenshots/Screenshot_2_com.furchee.airlabcompanion.jpg)
+![Status](https://github.com/Furchee/AirLab-Companion-Android/blob/main/screenshots/Screenshot_3_com.furchee.airlabcompanion.jpg) ![Power](https://github.com/Furchee/AirLab-Companion-Android/blob/main/screenshots/Screenshot_4_com.furchee.airlabcompanion.jpg)
+![Device](https://github.com/Furchee/AirLab-Companion-Android/blob/main/screenshots/Screenshot_5_com.furchee.airlabcompanion.jpg) ![Bluetooth](https://github.com/Furchee/AirLab-Companion-Android/blob/main/screenshots/Screenshot_6_com.furchee.airlabcompanion.jpg)
 
 ## Install
 
