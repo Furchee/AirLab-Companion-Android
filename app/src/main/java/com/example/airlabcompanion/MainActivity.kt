@@ -90,6 +90,15 @@ class MainActivity : ComponentActivity() {
         }
         onProgress = { recordings.progress = it }
         onRecording = { recordings.open = it }
+        onClock = { DeviceClock.ahead = it - System.currentTimeMillis() }
+        onZoneOffset = { DeviceClock.offset = it }
+        onSynced = {
+            history.clear()
+            settingMessage = "Clock synced."
+            readClock()
+        }
+        DeviceClock.refresh = { readClock() }
+        DeviceClock.sync = { syncClock() }
     }
 
     private var pollCount = 0
@@ -97,7 +106,7 @@ class MainActivity : ComponentActivity() {
 
     private fun updateWatch() {
         val connected = airLabCharacteristic != null &&
-                android.os.SystemClock.elapsedRealtime() - lastPacketMs < 15_000
+            android.os.SystemClock.elapsedRealtime() - lastPacketMs < 15_000
         val battery = settings["battery"]?.toDoubleOrNull()?.let { (it * 100).toInt() } ?: -1
         watch.send(history, battery, connected)
     }
@@ -374,6 +383,8 @@ class MainActivity : ComponentActivity() {
             recordings.files.clear()
             recordings.progress = null
             recordings.open = null
+            DeviceClock.ahead = null
+            DeviceClock.offset = null
             settingMessage = ""
 
             selectedName = item.name
@@ -588,32 +599,32 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) {
-                    AirLabScreen(
-                        status = status,
-                        scanning = scanning,
-                        devices = found,
-                        receivedData = receivedData,
-                        selectedName = selectedName,
-                        services = serviceLines,
+                AirLabScreen(
+                    status = status,
+                    scanning = scanning,
+                    devices = found,
+                    receivedData = receivedData,
+                    selectedName = selectedName,
+                    services = serviceLines,
 
-                        onScan = {
-                            if (hasPermissions()) {
-                                startScan()
-                            } else {
-                                permissionLauncher.launch(
-                                    requiredPermissions()
-                                )
-                            }
-                        },
+                    onScan = {
+                        if (hasPermissions()) {
+                            startScan()
+                        } else {
+                            permissionLauncher.launch(
+                                requiredPermissions()
+                            )
+                        }
+                    },
 
-                        onStopScan = {
-                            stopScan()
-                            status = "Scan stopped."
-                        },
+                    onStopScan = {
+                        stopScan()
+                        status = "Scan stopped."
+                    },
 
-                        onConnect = { connect(it) },
-                        onDisconnect = { disconnect() }
-                    )
+                    onConnect = { connect(it) },
+                    onDisconnect = { disconnect() }
+                )
                 }
             }
         }

@@ -69,7 +69,18 @@ class AirLabProtocol(
     var onProgress: (Float?) -> Unit = {}
     var onRecording: (Recording) -> Unit = {}
 
-    private enum class Kind { SETTING, LIST, DOWNLOAD }
+    private enum class Kind { SETTING, LIST, DOWNLOAD, CLOCK_GET, CLOCK_ZONE, CLOCK_SET }
+
+    var onClock: (Long) -> Unit = {}       // device time, ms since 1970 UTC
+    var onZoneOffset: (Int) -> Unit = {}   // device offset from UTC, seconds
+    var onSynced: () -> Unit = {}
+
+    fun readClock() {
+        enqueue(Job("clock", null, Kind.CLOCK_GET))
+        enqueue(Job("zone", null, Kind.CLOCK_ZONE))
+    }
+
+    fun syncClock() = enqueue(Job("clock", null, Kind.CLOCK_SET))
 
     // For settings: value == null reads, otherwise writes.
     private class Job(val name: String, val value: String?, val kind: Kind = Kind.SETTING, val size: Int = 0)
@@ -91,7 +102,7 @@ class AirLabProtocol(
     private var quietTicks = 0
 
     fun start() {
-        if (state == State.SETTING && job?.kind != Kind.SETTING) {
+        if (state == State.SETTING && (job?.kind == Kind.LIST || job?.kind == Kind.DOWNLOAD)) {
             onProgress(null)
             onSettingResult("Transfer stopped. Try again.")
         }
@@ -149,6 +160,17 @@ class AirLabProtocol(
         }
         state = State.SETTING
         quietTicks = 0
+        if (next.kind == Kind.CLOCK_GET || next.kind == Kind.CLOCK_ZONE) {
+            write(0x09, byteArrayOf(if (next.kind == Kind.CLOCK_GET) 0 else 2))
+            return
+        }
+        if (next.kind == Kind.CLOCK_SET) {
+            // The AirLab's own command also updates its hardware clock.
+            val command = ByteBuffer.allocate(9).order(ByteOrder.LITTLE_ENDIAN)
+            command.put(6).putLong(System.currentTimeMillis())
+            write(0xA1, command.array())
+            return
+        }
         if (next.kind == Kind.LIST) {
             listed.clear()
             file(1, next.name.toByteArray())
@@ -205,7 +227,12 @@ class AirLabProtocol(
 
     // An acknowledgement while listing or downloading.
     private fun advance(current: Job) {
-        if (current.kind == Kind.LIST) {
+        if (current.kind == Kind.CLOCK_SET) {
+            // The clock may have moved backwards, so load the samples again.
+            lastSampleMs = 0L
+            onSynced()
+            runNextJob()
+        } else if (current.kind == Kind.LIST) {
             onFiles(listed.sortedByDescending { it.name })
             runNextJob()
         } else if (closing) {
@@ -270,6 +297,16 @@ class AirLabProtocol(
                 runNextJob()
             }
             0x03 -> if (state == State.SETTING) handleFile(data)
+            0x09 -> if (state == State.SETTING) {
+                val b = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN)
+                if (job?.kind == Kind.CLOCK_GET && data.size == 8) {
+                    onClock(b.getLong(0))
+                    runNextJob()
+                } else if (job?.kind == Kind.CLOCK_ZONE && data.size == 4) {
+                    onZoneOffset(b.getInt(0))
+                    runNextJob()
+                }
+            }
             0xFD -> handleSystem(data)
             0xFE -> handleAck(data)
             0xA1 -> handleSample(data)
@@ -302,7 +339,7 @@ class AirLabProtocol(
             val done = job ?: return
             val ok = data[0].toInt() == 1
             if (done.kind != Kind.SETTING) {
-                if (ok) advance(done) else endTransfer("File request failed.")
+                if (ok) advance(done) else endTransfer("The AirLab rejected that request.")
                 return
             }
             if (done.value != null) {

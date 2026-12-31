@@ -27,6 +27,14 @@ import androidx.compose.ui.platform.LocalContext
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import java.util.TimeZone
+import kotlin.math.abs
+
+object DeviceClock {
+    var ahead by mutableStateOf<Long?>(null) // device minus phone, in ms
+    var offset by mutableStateOf<Int?>(null) // device zone, seconds from UTC
+    var refresh: () -> Unit = {}
+    var sync: () -> Unit = {}
+}
 
 class RecordingState {
     val files = mutableStateListOf<RecordFile>()
@@ -200,6 +208,7 @@ private fun DeviceSettings(
             "5" to "5 s", "30" to "30 s", "60" to "1 min", "120" to "2 min", "300" to "5 min")
 
         Heading("Time zone")
+        ClockRow(settings["time-tz-name"])
         Group(settings, onSave, Field("time-tz-name", "Time zone, e.g. America/Vancouver"))
         val phoneZone = TimeZone.getDefault().id
         TextButton(onClick = { onSave(listOf("time-tz-name" to phoneZone)) }) {
@@ -246,6 +255,39 @@ private fun Heading(title: String) {
     Text(title, style = MaterialTheme.typography.titleLarge)
 }
 
+@Composable
+private fun ClockRow(zone: String?) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(200)
+        }
+    }
+    // Ask the device again every 10 seconds, and when the zone changes.
+    LaunchedEffect(zone) {
+        while (true) {
+            DeviceClock.refresh()
+            delay(10_000)
+        }
+    }
+
+    val ahead = DeviceClock.ahead
+    val offset = DeviceClock.offset
+    if (ahead == null || offset == null) {
+        Text("Device time: --")
+    } else {
+        // Shift by the device's own offset so this matches its screen.
+        val format = SimpleDateFormat("MMM d, yyyy, HH:mm:ss", Locale.getDefault())
+        format.timeZone = TimeZone.getTimeZone("UTC")
+        val sign = if (offset < 0) "-" else "+"
+        val zoneText = "UTC%s%02d:%02d".format(sign, abs(offset) / 3600, abs(offset) % 3600 / 60)
+        Text("Device time: ${format.format(Date(now + ahead + offset * 1000L))} $zoneText")
+        if (abs(ahead) > 2000) Text("About ${abs(ahead) / 1000} s off your phone's clock")
+    }
+    Button(onClick = { DeviceClock.sync() }, enabled = ahead != null) { Text("Sync time") }
+}
+
 // Text fields that are saved together, optionally followed by a device action.
 @Composable
 private fun Group(
@@ -277,7 +319,7 @@ private fun Group(
 
     val valid = values.all { (field, text) ->
         settings.containsKey(field.key) &&
-                (field.range == null || text.toLongOrNull()?.let { it in field.range } == true)
+            (field.range == null || text.toLongOrNull()?.let { it in field.range } == true)
     }
 
     Button(
