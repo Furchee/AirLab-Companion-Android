@@ -28,7 +28,7 @@ This project is not affiliated with or endorsed by Networked Artifacts.
 - VOC/NOx sensor mode and grace period
 
 ### Device settings
-- Device name, long-term interval, awake sample rate and time zone
+- Device name, long-term interval, awake sample rate, time zone and clock synchronization
 - WiFi and MQTT
 - Home Assistant discovery
 - Bluetooth pairing, bonding and deep sleep
